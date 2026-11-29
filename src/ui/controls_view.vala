@@ -414,37 +414,31 @@ public void create_limiters_and_filters (Box performance_box) {
     state.fps_limit_method = new DropDown (fps_limit_method_model, null);
     state.fps_limit_method.notify["selected-item"].connect (app.save_config);
 
-    state.fps_limit_entry_1 = new Entry ();
-    state.fps_limit_entry_1.input_purpose = InputPurpose.NUMBER;
-    var fps_limit_entry_1_box = Common.create_entry_with_clear_button (state.fps_limit_entry_1, _ ("Limit 1"), "");
-    state.fps_limit_entry_1.changed.connect (() => {
-        app.validate_numeric_entry (state.fps_limit_entry_1, 0, 1000);
-        app.saver.update_fps_limit_in_file (state.fps_limit_entry_1.text,
-                                            state.fps_limit_entry_2.text,
-                                            state.fps_limit_entry_3.text);
-        app.save_config ();
-    });
-
-    state.fps_limit_entry_2 = new Entry ();
-    state.fps_limit_entry_2.input_purpose = InputPurpose.NUMBER;
-    var fps_limit_entry_2_box = Common.create_entry_with_clear_button (state.fps_limit_entry_2, _ ("Limit 2"), "");
-    state.fps_limit_entry_2.changed.connect (() => {
-        app.validate_numeric_entry (state.fps_limit_entry_2, 0, 1000);
-        app.saver.update_fps_limit_in_file (state.fps_limit_entry_1.text,
-                                            state.fps_limit_entry_2.text,
-                                            state.fps_limit_entry_3.text);
-        app.save_config ();
-    });
-
-    state.fps_limit_entry_3 = new Entry ();
-    state.fps_limit_entry_3.input_purpose = InputPurpose.NUMBER;
-    var fps_limit_entry_3_box = Common.create_entry_with_clear_button (state.fps_limit_entry_3, _ ("Limit 3"), "");
-    state.fps_limit_entry_3.changed.connect (() => {
-        app.validate_numeric_entry (state.fps_limit_entry_3, 0, 1000);
-        app.saver.update_fps_limit_in_file (state.fps_limit_entry_1.text,
-                                            state.fps_limit_entry_2.text,
-                                            state.fps_limit_entry_3.text);
-        app.save_config ();
+    string fps_limits_hint = _ ("Separate FPS limits with commas. Use 0 for no limit.");
+    state.fps_limit_entry = new Entry () {
+        tooltip_text = fps_limits_hint
+    };
+    var fps_limit_box = Common.create_entry_with_clear_button (state.fps_limit_entry, "0, 30, 60, 90", "");
+    state.fps_limit_entry.changed.connect (() => {
+        var limits = new StringBuilder ();
+        foreach (var part in state.fps_limit_entry.text.split (",")) {
+            var value = part.strip ();
+            if (value == "") continue;
+            uint64 fps = 0;
+            if (value[0] < '0' || value[0] > '9' || !uint64.try_parse (value, out fps) || fps > uint.MAX) {
+                state.fps_limit_entry.add_css_class ("error");
+                state.fps_limit_entry.tooltip_text = _ ("Enter whole FPS values separated by commas.");
+                return;
+            }
+            if (limits.len > 0) limits.append_c (',');
+            limits.append (fps.to_string ());
+        }
+        state.fps_limit_entry.remove_css_class ("error");
+        state.fps_limit_entry.tooltip_text = fps_limits_hint;
+        if (state.fps_limits != limits.str) {
+            state.fps_limits = limits.str;
+            app.save_config ();
+        }
     });
 
     state.toggle_fps_limit_recorder = new ShortcutRecorder () {
@@ -470,7 +464,7 @@ public void create_limiters_and_filters (Box performance_box) {
     toggle_fps_limit_box.append (state.toggle_fps_limit_recorder);
 
     var limiters_box = new FlowBox ();
-    limiters_box.set_max_children_per_line (5);
+    limiters_box.set_max_children_per_line (3);
     limiters_box.set_homogeneous (true);
     limiters_box.set_margin_start (Common.FLOW_BOX_MARGIN);
     limiters_box.set_margin_end (Common.FLOW_BOX_MARGIN);
@@ -478,24 +472,16 @@ public void create_limiters_and_filters (Box performance_box) {
     limiters_box.set_margin_bottom (Common.FLOW_BOX_MARGIN);
     limiters_box.set_selection_mode (SelectionMode.NONE);
     limiters_box.append (state.fps_limit_method);
-    limiters_box.append (fps_limit_entry_1_box);
-    limiters_box.append (fps_limit_entry_2_box);
-    limiters_box.append (fps_limit_entry_3_box);
+    limiters_box.append (fps_limit_box);
     limiters_box.append (toggle_fps_limit_box);
     performance_box.append (limiters_box);
 
     app.search.add_setting ("performance_box", _ ("Limiters FPS"), _ ("FPS limit method"),
                             _ ("late or early"), new string[] { "fps_limit_method" },
                             state.fps_limit_method, state.fps_limit_method);
-    app.search.add_setting ("performance_box", _ ("Limiters FPS"), _ ("Limit 1"),
-                            _ ("FPS limitation"), new string[] { "fps_limit" },
-                            state.fps_limit_entry_1, fps_limit_entry_1_box);
-    app.search.add_setting ("performance_box", _ ("Limiters FPS"), _ ("Limit 2"),
-                            _ ("FPS limitation"), new string[] { "fps_limit" },
-                            state.fps_limit_entry_2, fps_limit_entry_2_box);
-    app.search.add_setting ("performance_box", _ ("Limiters FPS"), _ ("Limit 3"),
-                            _ ("FPS limitation"), new string[] { "fps_limit" },
-                            state.fps_limit_entry_3, fps_limit_entry_3_box);
+    app.search.add_setting ("performance_box", _ ("Limiters FPS"), _ ("FPS limits"),
+                            fps_limits_hint, new string[] { "fps_limit" },
+                            state.fps_limit_entry, fps_limit_box);
     app.search.add_setting ("performance_box", _ ("Limiters FPS"), _ ("Toggle FPS limit"),
                             _ ("Keyboard shortcut"), new string[] { "toggle_fps_limit" },
                             state.toggle_fps_limit_recorder, toggle_fps_limit_box);

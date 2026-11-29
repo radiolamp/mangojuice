@@ -46,10 +46,6 @@ public class Saver : GLib.Object {
         update_file ("pci_dev=", pci_dev_value);
     }
 
-    public void update_fps_limit_in_file (string fps_limit_1, string fps_limit_2, string fps_limit_3) {
-        update_file ("fps_limit=", "%s,%s,%s".printf (fps_limit_1, fps_limit_2, fps_limit_3));
-    }
-
     public void update_fps_sampling_period_in_file (string fps_sampling_period_value) {
         update_file ("fps_sampling_period=", fps_sampling_period_value);
     }
@@ -643,9 +639,13 @@ public class Saver : GLib.Object {
                 continue;
             }
 
+            if (stripped.has_prefix ("fps_limit=") && !desired_kv.has_key ("fps_limit")) {
+                continue;
+            }
+
             bool kv_handled = false;
             foreach (string prefix in desired_kv.keys) {
-                if (stripped.has_prefix (prefix)) {
+                if (stripped.has_prefix (prefix + "=")) {
                     result.add (prefix + "=" + desired_kv[prefix]);
                     written_prefixes.add (prefix);
                     kv_handled = true;
@@ -766,12 +766,7 @@ public class Saver : GLib.Object {
             maybe_add_kv (kv, "toggle_fps_limit", mango_juice.toggle_fps_limit_recorder.shortcut);
         }
 
-        var fps_limit_1 = mango_juice.fps_limit_entry_1.text;
-        var fps_limit_2 = mango_juice.fps_limit_entry_2.text;
-        var fps_limit_3 = mango_juice.fps_limit_entry_3.text;
-        if (fps_limit_1 != "" || fps_limit_2 != "" || fps_limit_3 != "") {
-            kv["fps_limit"] = "%s,%s,%s".printf (fps_limit_1, fps_limit_2, fps_limit_3);
-        }
+        maybe_add_kv (kv, "fps_limit", mango_juice.fps_limits);
 
         if (mango_juice.vulkan_dropdown.selected_item != null) {
             var vulkan_value = (mango_juice.vulkan_dropdown.selected_item as StringObject)?.get_string () ?? "";

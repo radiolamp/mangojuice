@@ -86,9 +86,7 @@ public class ResetManager {
         if (state.gpu_load_value_entry_2 != null) state.gpu_load_value_entry_2.text = "";
         if (state.cpu_load_value_entry_1 != null) state.cpu_load_value_entry_1.text = "";
         if (state.cpu_load_value_entry_2 != null) state.cpu_load_value_entry_2.text = "";
-        if (state.fps_limit_entry_1 != null) state.fps_limit_entry_1.text = "";
-        if (state.fps_limit_entry_2 != null) state.fps_limit_entry_2.text = "";
-        if (state.fps_limit_entry_3 != null) state.fps_limit_entry_3.text = "";
+        if (state.fps_limit_entry != null) state.fps_limit_entry.text = "";
         if (state.toggle_hud_entry != null) state.toggle_hud_entry.text = "";
     }
 

@@ -48,9 +48,8 @@ public class State : GLib.Object {
     public Entry picmip_entry;
     public Entry af_entry;
     public Entry fps_sampling_period_entry;
-    public Entry fps_limit_entry_1;
-    public Entry fps_limit_entry_2;
-    public Entry fps_limit_entry_3;
+    public Entry fps_limit_entry;
+    public string fps_limits = "";
     public Entry custom_text_center_entry;
     public Switch custom_switch;
     public Scale borders_scale;
