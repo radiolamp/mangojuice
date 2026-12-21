@@ -9,15 +9,16 @@ public string[] get_gpu_pci_addresses () {
     string[] addresses = {};
     try {
         string output;
-        Process.spawn_command_line_sync ("lspci", out output);
+        Process.spawn_command_line_sync ("lspci -D", out output);
         string[] lines = output.split ("\n");
 
         foreach (var line in lines) {
             if ("VGA compatible controller" in line || "3D controller" in line || "Display controller" in line) {
-                string pci_address = line[0:7].strip ();
-                string detailed_output;
-                Process.spawn_command_line_sync ("lspci -D -s " + pci_address, out detailed_output);
-                string full_pci_address = detailed_output[0:12].strip ();
+                string full_pci_address = line.split (" ")[0].strip ();
+
+                if (full_pci_address == "") {
+                    continue;
+                }
 
                 string vendor_info = "";
                 if ("Intel" in line) {
