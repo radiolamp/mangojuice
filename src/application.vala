@@ -200,7 +200,7 @@ public class Application : Adw.Application {
                           ? "preferences-desktop-appearance-symbolic"
                           : "io.github.radiolamp.mangojuice-visual-symbolic");
 
-        add_other_box ();
+        add_other_box_if_needed ();
 
         header_bar = new Adw.HeaderBar ();
         header_bar.set_title_widget (toolbar_view_switcher);
@@ -455,10 +455,34 @@ public class Application : Adw.Application {
         });
     }
 
-    void add_other_box () {
+    void add_other_box_if_needed () {
+        if (!is_vkbasalt_installed ()) {
+            return;
+        }
         view_stack.add_titled (other_scrolled_window, "other_box", _ ("Other")).icon_name = "view-grid-symbolic";
         search.register_page ("other_box", other_scrolled_window);
         other_box.enable_search (search);
+    }
+
+    bool is_vkbasalt_installed () {
+        string[] paths = {
+            "/app/lib/vkbasalt/libvkbasalt.so",
+            "/app/lib/libvkbasalt.so",
+            "/app/lib/x86_64-linux-gnu/vkbasalt/libvkbasalt.so",
+            "/app/lib/aarch64-linux-gnu/vkbasalt/libvkbasalt.so",
+            "/usr/lib/libvkbasalt.so",
+            "/usr/lib/x86_64-linux-gnu/libvkbasalt.so",
+            "/usr/lib/x86_64-linux-gnu/vkbasalt/libvkbasalt.so",
+            "/usr/lib/aarch64-linux-gnu/vkbasalt/libvkbasalt.so",
+            "/usr/local/lib/libvkbasalt.so",
+            "/usr/lib64/vkbasalt/libvkbasalt.so"
+        };
+        foreach (var path in paths) {
+            if (FileUtils.test (path, FileTest.EXISTS)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public void validate_numeric_entry (Entry entry, int min_value = int.MIN, int max_value = int.MAX) {
