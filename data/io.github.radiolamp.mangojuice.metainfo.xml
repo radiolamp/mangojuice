@@ -51,6 +51,18 @@
   </custom>
   <update_contact>anton.osi@outlook.com</update_contact>
   <releases>
+    <release version="1.0.1" date="2026-12-27">
+      <description>
+        <p>Maintenance release</p>
+        <ul>
+          <li>Refactored the codebase.</li>
+          <li>Improved Flatpak environment support.</li>
+          <li>Fixed GPU PCI address parsing (thanks to AlexandreGLopes).</li>
+          <li>Added shader downloading from MangoJuice.</li>
+          <li>Updated translations and made other improvements.</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.0.0" date="2026-08-08">
       <description>
         <p>Stable release</p>
