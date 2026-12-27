@@ -1826,8 +1826,201 @@ msgstr "Не удалось изменить права."
 #~ msgid "Error executing fc-list: %s\n"
 #~ msgstr "Ошибка выполнения fc-list: %s\n"
 
-#~ msgid "Hotkey"
-#~ msgstr "Горячая клавиша"
-
 #~ msgid "Only 1 key. Only X11/Xwayland."
 #~ msgstr "Только 1 клавиша. Только X11/Xwayland."
+
+#: src/vkbasalt/other_box.vala
+msgid "Select ReShade folder"
+msgstr "Выберите папку ReShade"
+
+#: src/vkbasalt/other_box.vala
+msgid "Choose an existing ReShade folder. Only its path is used; files stay where they are."
+msgstr "Выберите существующую папку ReShade. Используется только её путь; файлы остаются на месте."
+
+#: src/vkbasalt/other_box.vala
+msgid "Download a shader pack and apply it"
+msgstr "Скачать пакет шейдеров и применить его"
+
+#: src/vkbasalt/other_box.vala
+msgid "Download shader pack"
+msgstr "Скачать пакет шейдеров"
+
+#: src/vkbasalt/other_box.vala
+msgid "Unselect the ReShade folder. Downloaded files are not deleted."
+msgstr "Снять выбор папки ReShade. Скачанные файлы не удаляются."
+
+#: src/vkbasalt/other_box.vala
+msgid "Unselect ReShade folder"
+msgstr "Снять выбор папки ReShade"
+
+#: src/vkbasalt/other_box.vala
+msgid "vkBasalt setting"
+msgstr "Настройка vkBasalt"
+
+#: src/vkbasalt/other_box.vala
+msgid "ReShade shader"
+msgstr "Шейдер ReShade"
+
+#: src/vkbasalt/other_box.vala
+msgid "Enable vkBasalt globally"
+msgstr "Включить vkBasalt глобально"
+
+#: src/vkbasalt/other_box.vala
+msgid "Hotkey"
+msgstr "Горячая клавиша"
+
+#: src/vkbasalt/other_box.vala
+msgid "vkBasalt toggle shortcut"
+msgstr "Сочетание клавиш переключения vkBasalt"
+
+#: src/vkbasalt/other_box.vala
+msgid "Apply an existing ReShade folder by its path"
+msgstr "Применить существующую папку ReShade по её пути"
+
+#: src/vkbasalt/other_box.vala
+#, c-format
+msgid "Selected ReShade folder: %s"
+msgstr "Выбранная папка ReShade: %s"
+
+#: src/vkbasalt/other_box.vala
+msgid "Shader pack downloaded and applied"
+msgstr "Пакет шейдеров скачан и применён"
+
+#: src/vkbasalt/other_box.vala
+#, c-format
+msgid "Shader effects: %d\nDownloaded files stay in MangoJuice until you delete this source."
+msgstr "Эффектов шейдеров: %d\nСкачанные файлы хранятся в MangoJuice, пока вы не удалите этот источник."
+
+#: src/vkbasalt/other_box.vala
+msgid "ReShade folder applied"
+msgstr "Папка ReShade применена"
+
+#: src/vkbasalt/other_box.vala
+#, c-format
+msgid "Shader effects: %d\nOnly the selected folder path is used; files stay where they are."
+msgstr "Эффектов шейдеров: %d\nИспользуется только путь к выбранной папке; файлы остаются на месте."
+
+#: src/vkbasalt/other_box.vala
+msgid "Currently used"
+msgstr "Используется сейчас"
+
+#: src/vkbasalt/other_box.vala
+msgid "Use"
+msgstr "Использовать"
+
+#: src/vkbasalt/other_box.vala
+msgid "Use downloaded shader pack"
+msgstr "Использовать скачанный пакет шейдеров"
+
+#: src/vkbasalt/other_box.vala
+msgid "Delete downloaded shaders"
+msgstr "Удалить скачанные шейдеры"
+
+#: src/vkbasalt/other_box.vala
+msgid "Failed to delete shaders"
+msgstr "Не удалось удалить шейдеры"
+
+#: src/vkbasalt/other_box.vala
+msgid "Installed — currently in use"
+msgstr "Установлено — используется сейчас"
+
+#: src/vkbasalt/other_box.vala
+msgid "Downloaded — click Use to apply"
+msgstr "Скачано — нажмите «Использовать», чтобы применить"
+
+#: src/vkbasalt/other_box.vala
+msgid "Ready to download — no URL required"
+msgstr "Готово к загрузке — URL не требуется"
+
+#: src/vkbasalt/other_box.vala
+msgid "Download"
+msgstr "Скачать"
+
+#: src/vkbasalt/other_box.vala
+msgid "Download Reshade shaders"
+msgstr "Загрузить шейдеры Reshade"
+
+#: src/vkbasalt/other_box.vala
+msgid "Download a pack or add your own URL. Packs are applied automatically and stay listed until you delete them."
+msgstr "Скачайте пакет или добавьте свой URL. Пакеты применяются автоматически и остаются в списке до удаления."
+
+#: src/vkbasalt/other_box.vala
+msgid "Recommended by MangoJuice"
+msgstr "Рекомендовано MangoJuice"
+
+#: src/vkbasalt/other_box.vala
+msgid "Custom archive"
+msgstr "Свой архив"
+
+#: src/vkbasalt/other_box.vala
+msgid "Paste a direct link to a ZIP or tar.gz archive. Added links stay in the saved list below."
+msgstr "Вставьте прямую ссылку на архив ZIP или tar.gz. Добавленные ссылки остаются в сохранённом списке ниже."
+
+#: src/vkbasalt/other_box.vala
+msgid "Archive URL"
+msgstr "URL архива"
+
+#: src/vkbasalt/other_box.vala
+msgid "Added custom sources"
+msgstr "Добавленные сторонние источники"
+
+#: src/vkbasalt/other_box.vala
+msgid "Third-party sources stay here until you delete their downloaded shaders."
+msgstr "Сторонние источники остаются здесь, пока вы не удалите их скачанные шейдеры."
+
+#: src/vkbasalt/other_box.vala
+msgid "Download from URL"
+msgstr "Скачать по URL"
+
+#: src/vkbasalt/other_box.vala
+msgid "Installing ReShade shaders"
+msgstr "Установка шейдеров ReShade"
+
+#: src/vkbasalt/other_box.vala
+msgid "Downloading archive…"
+msgstr "Загрузка архива…"
+
+#: src/vkbasalt/other_box.vala
+msgid "Enter an HTTP or HTTPS URL."
+msgstr "Введите URL HTTP или HTTPS."
+
+#: src/vkbasalt/other_box.vala
+msgid "Invalid URL"
+msgstr "Недопустимый URL"
+
+#: src/vkbasalt/other_box.vala
+msgid "Extracting and installing shaders…"
+msgstr "Распаковка и установка шейдеров…"
+
+#: src/vkbasalt/other_box.vala
+msgid "Shader download failed"
+msgstr "Не удалось скачать шейдеры"
+
+#: src/vkbasalt/other_box.vala
+msgid "Reset to the default value"
+msgstr "Сбросить значение по умолчанию"
+
+#: src/vkbasalt/other_box.vala
+msgid "Failed to apply shader sources"
+msgstr "Не удалось применить источники шейдеров"
+
+#: src/vkbasalt/other_box.vala
+#, c-format
+msgid "Shader sources: %d"
+msgstr "Источников шейдеров: %d"
+
+#: src/vkbasalt/other_box.vala
+msgid "Include shaders from this source"
+msgstr "Использовать шейдеры из этого источника"
+
+#: src/vkbasalt/other_box.vala
+msgid "Failed to update shader source"
+msgstr "Не удалось обновить источник шейдеров"
+
+#: src/vkbasalt/other_box.vala
+msgid "Toggle the switch to include this source"
+msgstr "Включите переключатель, чтобы использовать этот источник"
+
+#: src/vkbasalt/other_box.vala
+msgid "Download packs or add your own URL. Enable any number of sources with switches; they are applied together until you delete them."
+msgstr "Скачивайте паки или добавляйте свои URL. Включайте любое количество источников переключателями — они применяются вместе до удаления."
