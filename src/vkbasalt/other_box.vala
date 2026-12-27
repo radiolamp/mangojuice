@@ -349,7 +349,7 @@ public class OtherBox : Box {
         }
     }
 
-    void populate_reshade_flow_box () {
+    void populate_reshade_flow_box (Gee.HashMap<string, bool>? reshade_states = null) {
         reshade_switches.clear ();
         reshade_labels.clear ();
         reshade_descriptions.clear ();
@@ -420,8 +420,9 @@ public class OtherBox : Box {
             add_reshade_source_group (path, path, reshade_shaders, shader_descriptions);
         }
 
+        var states = reshade_states ?? load_result.reshade_states;
         is_loading = true;
-        vk_loader.apply_reshade_states (this, load_result.reshade_states);
+        vk_loader.apply_reshade_states (this, states);
         is_loading = false;
     }
 
@@ -566,13 +567,13 @@ public class OtherBox : Box {
         reshade_rows.clear ();
     }
 
-    public void update_reshade_section () {
+    public void update_reshade_section (Gee.HashMap<string, bool>? reshade_states = null) {
         hide_reshade_section ();
 
         if (get_reshade_button_text () != _("Select ReShade folder")) {
             reshade_header_box = create_reshade_header ();
             this.insert_child_after (reshade_header_box, main_flow_box);
-            populate_reshade_flow_box ();
+            populate_reshade_flow_box (reshade_states);
         }
 
         if (search_enabled) {
@@ -624,66 +625,67 @@ public class OtherBox : Box {
         bool combined = active_shader_sources.size > 0
             && ShaderSources.normalize_path (folder_path) == ShaderSources.normalize_path (ShaderSources.combined_root ());
         if (!combined) active_shader_sources.clear ();
-                    var previous_states = new Gee.HashMap<string, bool> ();
-                    foreach (var switch_widget in reshade_switches) {
-                        string shader_name = switch_widget.get_name ().replace ("reshade_", "");
-                        previous_states[shader_name] = switch_widget.get_active ();
+
+        bool preserve_previous_states = reshade_switches.size > 0;
+        var previous_states = new Gee.HashMap<string, bool> ();
+        foreach (var switch_widget in reshade_switches) {
+            string shader_name = switch_widget.get_name ().replace ("reshade_", "");
+            previous_states[shader_name] = switch_widget.get_active ();
+        }
+
+        string button_text = folder_path;
+        if (combined) {
+            button_text = active_shader_sources.size == 1
+                ? shader_source_name (active_shader_sources[0])
+                : _("Shader sources: %d").printf (active_shader_sources.size);
+        }
+        set_reshade_button_text (button_text);
+        reshade_folders_path = "%s/".printf (folder_path);
+        reshade_texture_path = "%s/textures".printf (folder_path);
+        reshade_include_path = "%s/shaders".printf (folder_path);
+
+        reshade_shaders.clear ();
+        File shaders_folder = folder.get_child ("shaders");
+
+        if (shaders_folder.query_exists ()) {
+            try {
+                FileEnumerator enumerator = shaders_folder.enumerate_children (
+                    "standard::name,standard::type",
+                    FileQueryInfoFlags.NONE
+                );
+
+                FileInfo file_info;
+
+                while ((file_info = enumerator.next_file ()) != null) {
+                    string filename = file_info.get_name ();
+
+                    if (filename.has_suffix (".fx")) {
+                        string name_without_extension = filename.substring (0, filename.length - 3);
+                        reshade_shaders.add (name_without_extension);
                     }
+                }
 
-                    string button_text = folder_path;
-                    if (combined) {
-                        button_text = active_shader_sources.size == 1
-                            ? shader_source_name (active_shader_sources[0])
-                            : _("Shader sources: %d").printf (active_shader_sources.size);
-                    }
-                    set_reshade_button_text (button_text);
-                    reshade_folders_path = "%s/".printf (folder_path);
-                    reshade_texture_path = "%s/textures".printf (folder_path);
-                    reshade_include_path = "%s/shaders".printf (folder_path);
+            } catch (Error e) {
+                print (_("Error reading shaders folder: %s\n"), e.message);
+            }
+        }
 
-                    reshade_shaders.clear ();
-                    File shaders_folder = folder.get_child ("shaders");
+        var states = preserve_previous_states
+            ? previous_states
+            : load_result.reshade_states;
+        update_reshade_section (states);
 
-                    if (shaders_folder.query_exists ()) {
-                        try {
-                            FileEnumerator enumerator = shaders_folder.enumerate_children (
-                                "standard::name,standard::type",
-                                FileQueryInfoFlags.NONE
-                            );
+        saver.save_states (this);
 
-                            FileInfo file_info;
-
-                            while ((file_info = enumerator.next_file ()) != null) {
-                                string filename = file_info.get_name ();
-
-                                if (filename.has_suffix (".fx")) {
-                                    string name_without_extension = filename.substring (0, filename.length - 3);
-                                    reshade_shaders.add (name_without_extension);
-                                }
-                            }
-
-                        } catch (Error e) {
-                            print (_("Error reading shaders folder: %s\n"), e.message);
-                        }
-                    }
-
-                    update_reshade_section ();
-
-                    is_loading = true;
-                    vk_loader.apply_reshade_states (this, previous_states);
-                    is_loading = false;
-
-                    saver.save_states (this);
-
-                    if (show_notice) {
-                        if (just_downloaded) {
-                            show_info_dialog (_("Shader pack downloaded and applied"),
-                                _("Shader effects: %d\nDownloaded files stay in MangoJuice until you delete this source.").printf (reshade_shaders.size));
-                        } else {
-                            show_info_dialog (_("ReShade folder applied"),
-                                _("Shader effects: %d\nOnly the selected folder path is used; files stay where they are.").printf (reshade_shaders.size));
-                        }
-                    }
+        if (show_notice) {
+            if (just_downloaded) {
+                show_info_dialog (_("Shader pack downloaded and applied"),
+                    _("Shader effects: %d\nDownloaded files stay in MangoJuice until you delete this source.").printf (reshade_shaders.size));
+            } else {
+                show_info_dialog (_("ReShade folder applied"),
+                    _("Shader effects: %d\nOnly the selected folder path is used; files stay where they are.").printf (reshade_shaders.size));
+            }
+        }
     }
 
 #if HAVE_SOUP
