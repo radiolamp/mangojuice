@@ -112,6 +112,44 @@ public class ShaderSources : GLib.Object {
         File.new_for_path (path).make_directory_with_parents (null);
     }
 
+    public static ArrayList<string> list_shader_names (string shaders_root) {
+        var names = new ArrayList<string> ();
+        if (FileUtils.test (shaders_root, FileTest.IS_DIR)) {
+            collect_shader_names (File.new_for_path (shaders_root), "", names);
+            names.sort ((a, b) => a.collate (b));
+        }
+        return names;
+    }
+
+    static void collect_shader_names (File directory, string relative_dir, ArrayList<string> names) {
+        try {
+            FileEnumerator enumerator = directory.enumerate_children (
+                "standard::name,standard::type",
+                FileQueryInfoFlags.NOFOLLOW_SYMLINKS,
+                null
+            );
+            FileInfo? file_info;
+            while ((file_info = enumerator.next_file (null)) != null) {
+                string filename = file_info.get_name ();
+                string relative_path = relative_dir == ""
+                    ? filename
+                    : Path.build_filename (relative_dir, filename);
+                File child = directory.get_child (filename);
+                if (file_info.get_file_type () == FileType.DIRECTORY) {
+                    collect_shader_names (child, relative_path, names);
+                } else if (filename.has_suffix (".fx")
+                           && FileUtils.test (child.get_path (), FileTest.IS_REGULAR)) {
+                    string name = relative_path.substring (0, relative_path.length - 3);
+                    if (!names.contains (name)) {
+                        names.add (name);
+                    }
+                }
+            }
+        } catch (Error e) {
+            warning ("Failed to read shaders folder: %s", e.message);
+        }
+    }
+
     static void merge_tree (string source_path, string target_path) throws Error {
         if (!FileUtils.test (source_path, FileTest.IS_DIR)) return;
         ensure_dir (target_path);

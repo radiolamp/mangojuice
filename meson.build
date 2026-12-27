@@ -60,3 +60,15 @@ config_saver_test = executable(
 )
 test('config-saver-debounce', config_saver_test)
 
+shader_sources_test = executable(
+    'test-shader-sources',
+    'tests/test_shader_sources.vala',
+    'src/vkbasalt/shader_sources.vala',
+    'src/vkbasalt/shader_extractor.vala',
+    dependencies: [
+        dependency('gio-2.0'),
+        dependency('gee-0.8'),
+        dependency('libarchive')
+    ]
+)
+test('shader-sources-nested-paths', shader_sources_test)

@@ -648,26 +648,7 @@ public class OtherBox : Box {
         File shaders_folder = folder.get_child ("shaders");
 
         if (shaders_folder.query_exists ()) {
-            try {
-                FileEnumerator enumerator = shaders_folder.enumerate_children (
-                    "standard::name,standard::type",
-                    FileQueryInfoFlags.NONE
-                );
-
-                FileInfo file_info;
-
-                while ((file_info = enumerator.next_file ()) != null) {
-                    string filename = file_info.get_name ();
-
-                    if (filename.has_suffix (".fx")) {
-                        string name_without_extension = filename.substring (0, filename.length - 3);
-                        reshade_shaders.add (name_without_extension);
-                    }
-                }
-
-            } catch (Error e) {
-                print (_("Error reading shaders folder: %s\n"), e.message);
-            }
+            reshade_shaders.add_all (ShaderSources.list_shader_names (shaders_folder.get_path ()));
         }
 
         var states = preserve_previous_states
