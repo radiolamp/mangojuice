@@ -11,7 +11,10 @@
     "--device=dri",
     "--env=PATH=/app/bin:/usr/bin:/app/utils/bin",
     "--filesystem=home",
-    "--filesystem=xdg-config/MangoHud:create"
+    "--filesystem=xdg-config/MangoHud:create",
+    "--filesystem=xdg-config/vkBasalt:create",
+    "--filesystem=xdg-data/mangojuice:create",
+    "--talk-name=org.freedesktop.Flatpak"
   ],
   "cleanup": [
     "/include",
@@ -66,6 +69,48 @@
               ]
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "spirv-headers",
+      "buildsystem": "cmake-ninja",
+      "builddir": true,
+      "config-opts": [
+        "-DSPIRV_SKIP_EXECUTABLES=ON"
+      ],
+      "sources": [
+        {
+          "type": "git",
+          "url": "https://github.com/KhronosGroup/SPIRV-Headers.git",
+          "tag": "vulkan-sdk-1.4.363.0",
+          "commit": "496543121ce6419f23d6fa5d7194ba66c36212d2",
+          "x-checker-data": {
+            "type": "git",
+            "tag-pattern": "^vulkan-sdk-([\\d.]+)$"
+          }
+        }
+      ]
+    },
+    {
+      "name": "vkBasalt",
+      "buildsystem": "meson",
+      "config-opts": [
+        "-Dappend_libdir_vkbasalt=true"
+      ],
+      "post-install": [
+        "install -Dm644 ../config/vkBasalt.conf ${FLATPAK_DEST}/etc/vkBasalt/vkBasalt.conf"
+      ],
+      "sources": [
+        {
+          "type": "git",
+          "url": "https://github.com/DadSchoorse/vkBasalt.git",
+          "tag": "v0.3.2.10",
+          "commit": "4f97f09ffe91900e6ca136cc26cf7966f8f6970d",
+          "x-checker-data": {
+            "type": "git",
+            "tag-pattern": "^v([\\d.]+)$"
+          }
         }
       ]
     },
