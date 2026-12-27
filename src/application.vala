@@ -200,7 +200,7 @@ public class Application : Adw.Application {
                           ? "preferences-desktop-appearance-symbolic"
                           : "io.github.radiolamp.mangojuice-visual-symbolic");
 
-        add_other_box_if_needed.begin ();
+        add_other_box ();
 
         header_bar = new Adw.HeaderBar ();
         header_bar.set_title_widget (toolbar_view_switcher);
@@ -455,28 +455,10 @@ public class Application : Adw.Application {
         });
     }
 
-    async void add_other_box_if_needed () {
-        if (BuildConfig.IS_DEVEL || yield check_vkbasalt_installed_async ()) {
-            view_stack.add_titled (other_scrolled_window, "other_box", _ ("Other")).icon_name = "view-grid-symbolic";
-            search.register_page ("other_box", other_scrolled_window);
-            other_box.enable_search (search);
-        }
-    }
-
-    async bool check_vkbasalt_installed_async () {
-        string[] paths = {
-            "/usr/lib/libvkbasalt.so",
-            "/usr/lib/x86_64-linux-gnu/libvkbasalt.so",
-            "/usr/lib/x86_64-linux-gnu/vkbasalt/libvkbasalt.so",
-            "/usr/local/lib/libvkbasalt.so",
-            "/usr/lib64/vkbasalt/libvkbasalt.so"
-        };
-        foreach (var path in paths) {
-            if (FileUtils.test (path, FileTest.EXISTS)) {
-                return true;
-            }
-        }
-        return false;
+    void add_other_box () {
+        view_stack.add_titled (other_scrolled_window, "other_box", _ ("Other")).icon_name = "view-grid-symbolic";
+        search.register_page ("other_box", other_scrolled_window);
+        other_box.enable_search (search);
     }
 
     public void validate_numeric_entry (Entry entry, int min_value = int.MIN, int max_value = int.MAX) {

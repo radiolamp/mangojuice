@@ -26,6 +26,13 @@ public class ShaderSources : GLib.Object {
     public const string ENABLED_MARKER = ".mangojuice-enabled";
 
     public static string download_root () {
+        if (Environment.get_variable ("FLATPAK_ID") != null) {
+            string data_home = Environment.get_variable ("HOST_XDG_DATA_HOME") ?? "";
+            if (data_home == "") {
+                data_home = Path.build_filename (Environment.get_home_dir (), ".local", "share");
+            }
+            return Path.build_filename (data_home, "mangojuice", "reshade");
+        }
         return Path.build_filename (Environment.get_user_data_dir (), "mangojuice", "reshade");
     }
 

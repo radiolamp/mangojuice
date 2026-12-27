@@ -55,26 +55,35 @@ public class TestRunner : GLib.Object {
         return is_wayland_session () && !has_x11_display ();
     }
 
-    void start_test_app (string? config_file) {
+    void start_test_app (string? config_file, bool enable_vkbasalt = false) {
         stop_test_app ();
 
         if (env.is_flatpak () && is_wayland_session ()) {
-            spawn_vkcube_wayland (config_file);
+            spawn_vkcube_wayland (config_file, enable_vkbasalt);
         } else if (test_apps.is_vkcube_available ()) {
             if (should_use_wayland_wsi ()) {
-                spawn_vkcube_wayland_wsi (config_file);
+                spawn_vkcube_wayland_wsi (config_file, enable_vkbasalt);
             } else {
-                spawn_vkcube_xcb (config_file);
+                spawn_vkcube_xcb (config_file, enable_vkbasalt);
             }
         } else if (test_apps.is_glxgears_available ()) {
-            spawn_glxgears (config_file);
+            spawn_glxgears (config_file, enable_vkbasalt);
         }
     }
 
-    SubprocessLauncher build_launcher (string? config_file) {
+    SubprocessLauncher build_launcher (string? config_file, bool enable_vkbasalt = false) {
         var launcher = new SubprocessLauncher (SubprocessFlags.NONE);
-        if (config_file != null && config_file != "") {
-            launcher.setenv ("MANGOHUD_CONFIGFILE", config_file, true);
+        string? effective_config = config_file;
+        if ((effective_config == null || effective_config == "")
+            && paths.mangohud_conf.query_exists ()) {
+            effective_config = paths.mangohud_conf.get_path ();
+        }
+        if (effective_config != null && effective_config != "") {
+            launcher.setenv ("MANGOHUD_CONFIGFILE", effective_config, true);
+        }
+        if (enable_vkbasalt) {
+            launcher.setenv ("ENABLE_VKBASALT", "1", true);
+            launcher.setenv ("VKBASALT_CONFIG_FILE", paths.vkbasalt_conf.get_path (), true);
         }
         if (env.is_appimage ()) {
             string? appdir = Environment.get_variable ("APPDIR");
@@ -82,29 +91,33 @@ public class TestRunner : GLib.Object {
                 launcher.setenv ("VK_ADD_IMPLICIT_LAYER_PATH",
                                  appdir + "/share/vulkan/implicit_layer.d", true);
             }
+        } else if (env.is_flatpak ()) {
+            launcher.setenv ("VK_ADD_IMPLICIT_LAYER_PATH",
+                             "/app/share/vulkan/implicit_layer.d", true);
         }
         return launcher;
     }
 
-    void spawn_vkcube_wayland (string? config_file) {
+    void spawn_vkcube_wayland (string? config_file, bool enable_vkbasalt) {
         try {
-            running_test_app = build_launcher (config_file).spawn ("mangohud", "vkcube-wayland");
+            running_test_app = build_launcher (config_file, enable_vkbasalt)
+                .spawn ("mangohud", "vkcube-wayland");
         } catch (Error e) {
             stderr.printf (_ ("Error when starting the test app: %s\n"), e.message);
         }
     }
 
-    void spawn_vkcube_wayland_wsi (string? config_file) {
-        spawn_vkcube (config_file, "wayland");
+    void spawn_vkcube_wayland_wsi (string? config_file, bool enable_vkbasalt) {
+        spawn_vkcube (config_file, "wayland", enable_vkbasalt);
     }
 
-    void spawn_vkcube_xcb (string? config_file) {
-        spawn_vkcube (config_file, "xcb");
+    void spawn_vkcube_xcb (string? config_file, bool enable_vkbasalt) {
+        spawn_vkcube (config_file, "xcb", enable_vkbasalt);
     }
 
-    void spawn_vkcube (string? config_file, string wsi) {
+    void spawn_vkcube (string? config_file, string wsi, bool enable_vkbasalt) {
         try {
-            var launcher = build_launcher (config_file);
+            var launcher = build_launcher (config_file, enable_vkbasalt);
             if (env.is_appimage ()) {
                 launcher.setenv ("MANGOHUD", "1", true);
                 running_test_app = launcher.spawn ("vkcube", "--wsi", wsi);
@@ -116,9 +129,9 @@ public class TestRunner : GLib.Object {
         }
     }
 
-    void spawn_glxgears (string? config_file) {
+    void spawn_glxgears (string? config_file, bool enable_vkbasalt) {
         try {
-            var launcher = build_launcher (config_file);
+            var launcher = build_launcher (config_file, enable_vkbasalt);
             if (env.is_appimage ()) {
                 launcher.setenv ("MANGOHUD", "1", true);
                 running_test_app = launcher.spawn ("glxgears");
@@ -154,20 +167,7 @@ public class TestRunner : GLib.Object {
             save_config ();
         }
 
-        stop_test_app ();
-        try {
-            var launcher = build_launcher (null);
-            launcher.setenv ("ENABLE_VKBASALT", "1", true);
-            string wsi = should_use_wayland_wsi () ? "wayland" : "xcb";
-            if (env.is_appimage ()) {
-                launcher.setenv ("MANGOHUD", "1", true);
-                running_test_app = launcher.spawn ("vkcube", "--wsi", wsi);
-            } else {
-                running_test_app = launcher.spawn ("mangohud", "vkcube", "--wsi", wsi);
-            }
-        } catch (Error e) {
-            stderr.printf (_ ("Error when starting the test app: %s\n"), e.message);
-        }
+        start_test_app (null, true);
         test_button_pressed = true;
     }
 

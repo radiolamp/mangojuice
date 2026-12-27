@@ -28,6 +28,13 @@ public class Paths : GLib.Object {
     }
 
     static string resolve_config_home () {
+        if (Environment.get_variable ("FLATPAK_ID") != null) {
+            var host_xdg_config_home = Environment.get_variable ("HOST_XDG_CONFIG_HOME");
+            if (host_xdg_config_home != null && host_xdg_config_home != "") {
+                return host_xdg_config_home;
+            }
+            return Path.build_filename (Environment.get_home_dir (), ".config");
+        }
         var xdg_config_home = Environment.get_variable ("XDG_CONFIG_HOME");
         if (xdg_config_home != null && xdg_config_home != "") {
             return xdg_config_home;

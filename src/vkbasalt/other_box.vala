@@ -1238,31 +1238,100 @@ public class OtherBox : Box {
         parent_box.append (flow_box);
     }
 
+    bool is_flatpak_runtime () {
+        string? flatpak_id = Environment.get_variable ("FLATPAK_ID");
+        return flatpak_id != null && flatpak_id != "";
+    }
+
+    bool read_host_file (string path, out string contents) {
+        contents = "";
+        if (is_flatpak_runtime ()) {
+            try {
+                string standard_output;
+                string standard_error;
+                int exit_status;
+                Process.spawn_command_line_sync (
+                    "flatpak-spawn --host cat " + path,
+                    out standard_output, out standard_error, out exit_status
+                );
+                if (exit_status != 0) return false;
+                contents = standard_output;
+                return true;
+            } catch (Error e) {
+                stderr.printf ("Error reading host file %s: %s\n", path, e.message);
+                return false;
+            }
+        }
+        try {
+            FileUtils.get_contents (path, out contents);
+            return true;
+        } catch (Error e) {
+            stderr.printf ("Error reading file %s: %s\n", path, e.message);
+            return false;
+        }
+    }
+
+    bool host_environment_has_vkbasalt () {
+        string file_contents;
+        if (!read_host_file ("/etc/environment", out file_contents)) {
+            return false;
+        }
+        foreach (string line in file_contents.split ("\n")) {
+            if (line.strip () == "ENABLE_VKBASALT=1") {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    void set_flatpak_steam_global_vkbasalt (bool enabled) {
+        if (!is_flatpak_runtime ()) return;
+        try {
+            int info_status;
+            Process.spawn_command_line_sync (
+                "flatpak-spawn --host flatpak info com.valvesoftware.Steam",
+                null, null, out info_status
+            );
+            if (info_status != 0) return;
+            string override_arg = enabled
+                ? "--env=ENABLE_VKBASALT=1"
+                : "--unset-env=ENABLE_VKBASALT";
+            Process.spawn_command_line_sync (
+                "flatpak-spawn --host flatpak override --user " + override_arg + " com.valvesoftware.Steam"
+            );
+        } catch (Error e) {
+            stderr.printf ("Error updating Flatpak Steam override: %s\n", e.message);
+        }
+    }
+
     void on_vkbasalt_global_button_clicked () {
         bool success = false;
+        string prefix = is_flatpak_runtime () ? "flatpak-spawn --host " : "";
 
         if (vkbasalt_global_enabled) {
             try {
-                Process.spawn_command_line_sync ("pkexec sed -i '/ENABLE_VKBASALT=1/d' /etc/environment");
-                string file_contents;
-                FileUtils.get_contents ("/etc/environment", out file_contents);
-                if (!file_contents.contains ("ENABLE_VKBASALT=1")) {
+                Process.spawn_command_line_sync (
+                    prefix + "pkexec sed -i '/ENABLE_VKBASALT=1/d' /etc/environment"
+                );
+                if (!host_environment_has_vkbasalt ()) {
                     success = true;
                     vkbasalt_global_enabled = false;
                     vkbasalt_global_button.remove_css_class ("suggested-action");
+                    set_flatpak_steam_global_vkbasalt (false);
                 }
             } catch (Error e) {
                 stderr.printf ("Error deleting ENABLE_VKBASALT from /etc/environment: %s\n", e.message);
             }
         } else {
             try {
-                Process.spawn_command_line_sync ("pkexec sh -c 'echo \"ENABLE_VKBASALT=1\" >> /etc/environment'");
-                string file_contents;
-                FileUtils.get_contents ("/etc/environment", out file_contents);
-                if (file_contents.contains ("ENABLE_VKBASALT=1")) {
+                Process.spawn_command_line_sync (
+                    prefix + "pkexec sh -c 'echo \"ENABLE_VKBASALT=1\" >> /etc/environment'"
+                );
+                if (host_environment_has_vkbasalt ()) {
                     success = true;
                     vkbasalt_global_enabled = true;
                     vkbasalt_global_button.add_css_class ("suggested-action");
+                    set_flatpak_steam_global_vkbasalt (true);
                 }
             } catch (Error e) {
                 stderr.printf ("Error adding ENABLE_VKBASALT to /etc/environment: %s\n", e.message);
@@ -1278,25 +1347,12 @@ public class OtherBox : Box {
     }
 
     void check_vkbasalt_global_status () {
-        try {
-            string[] argv = { "grep", "ENABLE_VKBASALT=1", "/etc/environment" };
-            int exit_status;
-            string standard_output;
-            string standard_error;
-            Process.spawn_sync (
-                null, argv, null, SpawnFlags.SEARCH_PATH,
-                null, out standard_output, out standard_error, out exit_status
-            );
-
-            if (exit_status == 0) {
-                vkbasalt_global_enabled = true;
-                vkbasalt_global_button.add_css_class ("suggested-action");
-            } else {
-                vkbasalt_global_enabled = false;
-                vkbasalt_global_button.remove_css_class ("suggested-action");
-            }
-        } catch (Error e) {
-            stderr.printf ("Error checking the ENABLE_VKBASALT status: %s\n", e.message);
+        if (host_environment_has_vkbasalt ()) {
+            vkbasalt_global_enabled = true;
+            vkbasalt_global_button.add_css_class ("suggested-action");
+        } else {
+            vkbasalt_global_enabled = false;
+            vkbasalt_global_button.remove_css_class ("suggested-action");
         }
     }
 
@@ -1315,7 +1371,10 @@ public class OtherBox : Box {
         dialog.response.connect ((response) => {
             if (response == "restart") {
                 try {
-                    Process.spawn_command_line_sync ("reboot");
+                    string reboot_command = is_flatpak_runtime ()
+                        ? "flatpak-spawn --host reboot"
+                        : "reboot";
+                    Process.spawn_command_line_sync (reboot_command);
                 } catch (Error e) {
                     stderr.printf ("Error when restarting the system: %s\n", e.message);
                 }
