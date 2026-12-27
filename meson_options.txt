@@ -3,3 +3,5 @@ option(
   type: 'boolean',
   value: false
 )
+
+option('libsoup', type: 'feature', value: 'auto', description: 'Download ReShade archives with libsoup 3')

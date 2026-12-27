@@ -6,6 +6,7 @@ echo "Installing package dependencies..."
 echo "---------------------------------------------------------------"
 pacman -Syu --noconfirm \
 	libadwaita \
+	libarchive \
 	libgee \
 	mesa-utils \
 	meson \

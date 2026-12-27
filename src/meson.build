@@ -1,7 +1,16 @@
+soup = dependency('libsoup-3.0', required: get_option('libsoup'))
+if soup.found()
+    add_project_arguments('--define=HAVE_SOUP', language: 'vala')
+endif
 deps = [
     dependency('libadwaita-1'),
-    dependency('gee-0.8')
+    dependency('gee-0.8'),
+    dependency('libarchive')
 ]
+
+if soup.found()
+    deps += soup
+endif
 
 vapi_sources = files('config.vapi')
 
@@ -38,6 +47,8 @@ sources = files(
     'dialogs/presets.vala',
     'dialogs/advanced.vala',
     'vkbasalt/other_box.vala',
+    'vkbasalt/shader_extractor.vala',
+    'vkbasalt/shader_sources.vala',
     'vkbasalt/loader.vala',
     'vkbasalt/saver.vala',
 )
