@@ -15,6 +15,8 @@ public class TestRunner : GLib.Object {
     bool test_button_pressed = false;
     GLib.Subprocess? running_test_app = null;
 
+    public bool vkbasalt_installed { get; set; }
+
     public TestRunner (MangoJuice.Config.Paths paths, MangoJuice.Config.Saver saver,
                        MangoJuice.Config.State state, Env env, TestApps test_apps) {
         this.paths = paths;
@@ -81,7 +83,7 @@ public class TestRunner : GLib.Object {
         if (effective_config != null && effective_config != "") {
             launcher.setenv ("MANGOHUD_CONFIGFILE", effective_config, true);
         }
-        if (enable_vkbasalt) {
+        if (enable_vkbasalt || vkbasalt_installed) {
             launcher.setenv ("ENABLE_VKBASALT", "1", true);
             launcher.setenv ("VKBASALT_CONFIG_FILE", paths.vkbasalt_conf.get_path (), true);
         }

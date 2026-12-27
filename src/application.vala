@@ -73,6 +73,7 @@ public class Application : Adw.Application {
         about_dialog = new AboutInfo ();
         labels = new Labels ();
         test_runner = new TestRunner (paths, saver, state, env, test_apps);
+        test_runner.vkbasalt_installed = is_vkbasalt_installed ();
         mangohud_global = new MangohudGlobal (state);
         file_actions = new FileActions (state, paths, loader);
         advanced_mode = new AdvancedMode (paths);
