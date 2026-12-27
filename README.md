@@ -66,7 +66,8 @@ And also in the repository for [`openSUSE`](https://software.opensuse.org/packag
 
 - `mesa-demos`
 - `vulkan-tools`
-- `vkbasalt`
+- `vkbasalt` — enables the vkBasalt effects page and shader configuration; the build works without it
+- `libsoup-3.0` — enables downloading ReShade shader packs from the app; the build works without it
 
 ### Build
 
