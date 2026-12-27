@@ -48,7 +48,6 @@ public class OtherBox : Box {
     FlowBox reshade_flow_box;
     FlowBox main_flow_box;
     bool is_loading = false;
-    uint? restart_timeout_id = null;
 
     public OtherBox (MangoJuice.Config.Paths paths, MangoJuice.System.TestRunner test_runner) {
         Object (orientation: Orientation.VERTICAL, spacing: 12);
@@ -531,16 +530,7 @@ public class OtherBox : Box {
     }
 
     void restart_vkcube () {
-        test_runner.stop_test_app ();
-
-        if (restart_timeout_id != null) {
-            GLib.Source.remove (restart_timeout_id);
-        }
-        restart_timeout_id = GLib.Timeout.add (1000, () => {
-            restart_timeout_id = null;
-            test_runner.run_test_with_vkbasalt ();
-            return false;
-        });
+        test_runner.run_test_with_vkbasalt ();
     }
 
     public bool is_reshade_switch_active (string shader_name) {
