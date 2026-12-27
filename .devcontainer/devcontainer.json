@@ -11,7 +11,7 @@
     "source=${localEnv:XDG_RUNTIME_DIR},target=/run/user/1000,type=bind",
     "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind",
     "source=/dev/dri,target=/dev/dri,type=bind",
-    "source=${localEnv:HOME}/.gitconfig,target=/root/.gitconfig,type=bind,ro",
+    "source=${localEnv:HOME}/.gitconfig,target=/root/.gitconfig,type=bind,ro"
   ],
   "runArgs": [
     "--init",
