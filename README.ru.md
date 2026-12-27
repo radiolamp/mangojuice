@@ -31,7 +31,7 @@
 
 **AppImage:**
 
-<a href="https://github.com/radiolamp/mangojuice/releases/latest/download/MangoJuice-AppImagename-x86_64.zip">
+<a href="https://github.com/radiolamp/mangojuice/releases/download/1.0.1/MangoJuice-1.0.1-anylinux-x86_64.AppImage">
   <img width='240' alt='Скачать AppImage из релизов GitHub' src='http://docs.appimage.org/_images/download-appimage-banner.svg'/>
 </a>
 </div>
@@ -99,7 +99,7 @@ sudo ninja -C build uninstall
 
 ## Благодарность
 
-Благодарю [Rirusha](https://gitlab.gnome.org/Rirusha) за важные разъяснения по Vala и GTK4.
+Благодарю [Rirusha](https://altlinux.space/rirusha) за важные разъяснения по Vala и GTK4.
 
 ### Проекты, ставшие вдохновлением
 

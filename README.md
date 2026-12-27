@@ -31,7 +31,7 @@
 
 **AppImage:**
 
-<a href="https://github.com/radiolamp/mangojuice/releases/latest/download/MangoJuice-AppImagename-x86_64.zip">
+<a href="https://github.com/radiolamp/mangojuice/releases/download/1.0.1/MangoJuice-1.0.1-anylinux-x86_64.AppImage">
   <img width='240' alt='Download AppImage from GitHub releases' src='http://docs.appimage.org/_images/download-appimage-banner.svg'/>
 </a>
 </div>
@@ -99,7 +99,7 @@ Also in the app there is Devel mode. It is intended for development and it is no
 
 ## Gratitude
 
-Thank to [Rirusha](https://gitlab.gnome.org/Rirusha) for important clarifications about Vala and GTK4.
+Thank to [Rirusha](https://altlinux.space/rirusha) for important clarifications about Vala and GTK4.
 
 ### Projects that have become muses
 
