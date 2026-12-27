@@ -91,9 +91,6 @@ public class TestRunner : GLib.Object {
                 launcher.setenv ("VK_ADD_IMPLICIT_LAYER_PATH",
                                  appdir + "/share/vulkan/implicit_layer.d", true);
             }
-        } else if (env.is_flatpak ()) {
-            launcher.setenv ("VK_ADD_IMPLICIT_LAYER_PATH",
-                             "/app/share/vulkan/implicit_layer.d", true);
         }
         return launcher;
     }
