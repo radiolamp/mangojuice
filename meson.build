@@ -45,3 +45,18 @@ add_project_arguments(
 subdir('data')
 subdir('src')
 subdir('po')
+
+config_saver_test = executable(
+    'test-config-saver',
+    'tests/test_config_saver.vala',
+    'src/config.vapi',
+    'src/config/paths.vala',
+    'src/config/saver.vala',
+    include_directories: include_directories('src'),
+    dependencies: [
+        dependency('gtk4'),
+        dependency('gee-0.8')
+    ]
+)
+test('config-saver-debounce', config_saver_test)
+

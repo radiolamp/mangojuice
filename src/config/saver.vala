@@ -201,40 +201,39 @@ public class Saver : GLib.Object {
         return pending_updates;
     }
 
-    void update_file (string prefix, string value) {
-        bool should_schedule_flush = false;
+    void schedule_flush_locked () {
+        if (flush_in_progress) {
+            return;
+        }
+        if (pending_timeout_id != null) {
+            Source.remove (pending_timeout_id);
+        }
+        pending_timeout_id = Timeout.add (50, () => {
+            bool sync = false;
+            update_file_mutex.lock ();
+            pending_timeout_id = null;
+            if (get_pending_updates ().is_empty) {
+                update_file_mutex.unlock ();
+                return false;
+            }
+            flush_in_progress = true;
+            update_file_mutex.unlock ();
+            flush_pending_updates_internal (sync);
+            update_file_mutex.lock ();
+            flush_in_progress = false;
+            if (!get_pending_updates ().is_empty) {
+                schedule_flush_locked ();
+            }
+            update_file_mutex.unlock ();
+            return false;
+        });
+    }
 
+    void update_file (string prefix, string value) {
         update_file_mutex.lock ();
         var updates = get_pending_updates ();
         updates[prefix] = value;
-
-        if (!flush_in_progress && pending_timeout_id == null) {
-            should_schedule_flush = true;
-        }
-
-        if (pending_timeout_id != null) {
-            Source.remove (pending_timeout_id);
-            pending_timeout_id = null;
-        }
-
-        if (should_schedule_flush) {
-            pending_timeout_id = Timeout.add (50, () => {
-                bool sync = false;
-                update_file_mutex.lock ();
-                pending_timeout_id = null;
-                if (get_pending_updates ().is_empty) {
-                    update_file_mutex.unlock ();
-                    return false;
-                }
-                flush_in_progress = true;
-                update_file_mutex.unlock ();
-                flush_pending_updates_internal (sync);
-                update_file_mutex.lock ();
-                flush_in_progress = false;
-                update_file_mutex.unlock ();
-                return false;
-            });
-        }
+        schedule_flush_locked ();
         update_file_mutex.unlock ();
     }
 
@@ -256,6 +255,9 @@ public class Saver : GLib.Object {
 
         update_file_mutex.lock ();
         flush_in_progress = false;
+        if (!get_pending_updates ().is_empty) {
+            schedule_flush_locked ();
+        }
         update_file_mutex.unlock ();
     }
 
